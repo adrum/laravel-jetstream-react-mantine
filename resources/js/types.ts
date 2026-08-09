@@ -31,6 +31,16 @@ export interface User {
   updated_at: DateTime;
 }
 
+/* @chisel-passkeys */
+export interface Passkey {
+  id: number;
+  name: string;
+  authenticator: Nullable<string>;
+  created_at_diff: Nullable<string>;
+  last_used_at_diff: Nullable<string>;
+}
+
+/* @end-chisel-passkeys */
 export interface Auth {
   user: Nullable<
     User & {

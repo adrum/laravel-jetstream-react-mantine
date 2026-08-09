@@ -29,6 +29,7 @@
   "dependencies": {
     "@inertiajs/react": "^2.0.0",
     "@inertiajs/server": "^0.1.0",
+    "@laravel/passkeys": "^0.2.0",
     "@mantine/core": "^7.17.2",
     "@mantine/dates": "^7.17.2",
     "@mantine/notifications": "^7.17.2",

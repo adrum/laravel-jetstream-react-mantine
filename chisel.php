@@ -50,6 +50,24 @@ function chiselSkipsNode(): bool
 }
 
 /**
+ * Drop npm packages a deselected feature owned. When the installer was asked to
+ * skip Node we cannot shell out to the package manager, so the dependency line
+ * is removed from package.json directly.
+ */
+function chiselRemoveNpmPackages(Chisel $c, string ...$packages): void
+{
+    if (! chiselSkipsNode()) {
+        $c->npm()->remove(...$packages);
+
+        return;
+    }
+
+    foreach ($packages as $package) {
+        $c->file('package.json')->removeLinesContaining('"'.$package.'":');
+    }
+}
+
+/**
  * Framework-specific file paths are supplied by the sibling chisel-paths.php.
  *
  * @var array{
@@ -63,6 +81,8 @@ function chiselSkipsNode(): bool
  *     registration_files: list<string>,
  *     two_factor_files: list<string>,
  *     terms_files: list<string>,
+ *     passkey_files: list<string>,
+ *     passkey_npm_package: string,
  *     account_deletion_files: list<string>,
  *     email_verification_files: list<string>,
  *     teams_files: list<string>,
@@ -143,6 +163,16 @@ $profilePhotoSharedFiles = [
     ...$paths['teams_photo_files'],
 ];
 
+$passkeySharedFiles = [
+    'config/fortify.php',
+    'app/Models/User.php',
+    'app/Providers/AppServiceProvider.php',
+    'app/Providers/FortifyServiceProvider.php',
+    $paths['types'],
+    $paths['profile_show'],
+    $paths['login'],
+];
+
 $accountDeletionSharedFiles = [
     'config/jetstream.php',
     'app/Providers/JetstreamServiceProvider.php',
@@ -159,9 +189,10 @@ return Chisel::script(__DIR__)
                 'registration' => 'Registration',
                 'email-verification' => 'Email verification',
                 '2fa' => 'Two-factor authentication',
+                'passkeys' => 'Passkeys',
                 'terms' => 'Terms of service & privacy policy',
             ],
-            default: ['registration', '2fa'],
+            default: ['registration', '2fa', 'passkeys'],
             hint: 'Use space to select, enter to confirm.',
         ),
         Question::multiselect(
@@ -290,9 +321,13 @@ return Chisel::script(__DIR__)
             $c->file('config/fortify.php')
                 ->replace('// Features::emailVerification(),', 'Features::emailVerification(),');
 
+            // Runs before the passkeys question, so the class still carries
+            // PasskeyUser here and the interface list has to be extended
+            // rather than started from scratch.
             $c->file('app/Models/User.php')
                 ->replace('// use Illuminate\Contracts\Auth\MustVerifyEmail;', 'use Illuminate\Contracts\Auth\MustVerifyEmail;')
-                ->replace('class User extends Authenticatable', 'class User extends Authenticatable implements MustVerifyEmail');
+                ->replace('implements PasskeyUser', 'implements MustVerifyEmail, PasskeyUser')
+                ->replace("class User extends Authenticatable\n{", "class User extends Authenticatable implements MustVerifyEmail\n{");
 
             $c->files(...$emailVerificationSharedFiles)->removeSectionMarkers('email-verification');
         },
@@ -312,6 +347,26 @@ return Chisel::script(__DIR__)
             $c->files(...$twoFactorSharedFiles)->removeSection('2fa');
 
             $c->files(...$paths['two_factor_files'])->delete();
+        },
+    )
+    ->selected(
+        'auth_features',
+        'passkeys',
+        then: function (Chisel $c) use ($passkeySharedFiles) {
+            $c->files(...$passkeySharedFiles)->removeSectionMarkers('passkeys');
+        },
+        else: function (Chisel $c) use ($paths, $passkeySharedFiles) {
+            $c->files(...$passkeySharedFiles)->removeSection('passkeys');
+
+            // The interface list is trimmed rather than marked so that dropping
+            // passkeys and email verification in any order stays valid PHP.
+            $c->file('app/Models/User.php')
+                ->replace('implements MustVerifyEmail, PasskeyUser', 'implements MustVerifyEmail')
+                ->replace(' implements PasskeyUser', '');
+
+            chiselRemoveNpmPackages($c, $paths['passkey_npm_package']);
+
+            $c->files(...$paths['passkey_files'])->delete();
         },
     )
     ->selected(

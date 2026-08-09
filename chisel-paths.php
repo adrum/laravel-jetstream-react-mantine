@@ -40,6 +40,16 @@ return [
         'resources/markdown/policy.md',
     ],
 
+    'passkey_files' => [
+        'app/Http/Controllers/UserProfileController.php',
+        'database/migrations/2024_01_01_000000_create_passkeys_table.php',
+        'resources/js/Components/PasskeyVerify.tsx',
+        'resources/js/Pages/Profile/Partials/ManagePasskeysForm.tsx',
+        'tests/Feature/PasskeysTest.php',
+    ],
+
+    'passkey_npm_package' => '@laravel/passkeys',
+
     'account_deletion_files' => [
         'app/Actions/Jetstream/DeleteUser.php',
         'resources/js/Pages/Profile/Partials/DeleteUserForm.tsx',
@@ -99,6 +109,7 @@ return [
         'database/seeders/DatabaseSeeder.php',
         'tests/Feature/PasswordConfirmationTest.php',
         'tests/Feature/EmailVerificationTest.php',
+        'tests/Feature/PasskeysTest.php',
         'tests/Feature/ApiTokenPermissionsTest.php',
         'tests/Feature/CreateApiTokenTest.php',
         'tests/Feature/DeleteApiTokenTest.php',

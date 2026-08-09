@@ -3,6 +3,9 @@ import classNames from 'classnames';
 import React from 'react';
 import useRoute from '@/Hooks/useRoute';
 import AuthenticationCard from '@/Components/AuthenticationCard';
+/* @chisel-passkeys */
+import PasskeyVerify from '@/Components/PasskeyVerify';
+/* @end-chisel-passkeys */
 import { Button, Checkbox, TextInput } from '@mantine/core';
 
 interface Props {
@@ -34,6 +37,10 @@ export default function Login({ canResetPassword, status }: Props) {
           {status}
         </div>
       )}
+
+      {/* @chisel-passkeys */}
+      <PasskeyVerify />
+      {/* @end-chisel-passkeys */}
 
       <form onSubmit={onSubmit}>
         <div>

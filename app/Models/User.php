@@ -5,39 +5,51 @@ namespace App\Models;
 /* @chisel-email-verification */
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 /* @end-chisel-email-verification */
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+/* @chisel-passkeys */
 use Illuminate\Notifications\Notifiable;
+use Laravel\Fortify\Contracts\PasskeyUser;
+/* @end-chisel-passkeys */
 /* @chisel-2fa */
-use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Fortify\PasskeyAuthenticatable;
 /* @end-chisel-2fa */
 /* @chisel-profile-photos */
-use Laravel\Jetstream\HasProfilePhoto;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 /* @end-chisel-profile-photos */
 /* @chisel-teams */
-use Laravel\Jetstream\HasTeams;
+use Laravel\Jetstream\HasProfilePhoto;
 /* @end-chisel-teams */
 /* @chisel-api */
+use Laravel\Jetstream\HasTeams;
 use Laravel\Sanctum\HasApiTokens;
 
 /* @end-chisel-api */
 
-class User extends Authenticatable
+class User extends Authenticatable implements PasskeyUser
 {
     /* @chisel-api */
     use HasApiTokens;
     /* @end-chisel-api */
 
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory;
 
     /* @chisel-profile-photos */
     use HasProfilePhoto;
+
     /* @end-chisel-profile-photos */
     /* @chisel-teams */
     use HasTeams;
+
     /* @end-chisel-teams */
     use Notifiable;
+
+    /* @chisel-passkeys */
+    use PasskeyAuthenticatable;
+
+    /* @end-chisel-passkeys */
     /* @chisel-2fa */
     use TwoFactorAuthenticatable;
     /* @end-chisel-2fa */
