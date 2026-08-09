@@ -17,11 +17,16 @@ use Laravel\Jetstream\HasProfilePhoto;
 /* @chisel-teams */
 use Laravel\Jetstream\HasTeams;
 /* @end-chisel-teams */
+/* @chisel-api */
 use Laravel\Sanctum\HasApiTokens;
+
+/* @end-chisel-api */
 
 class User extends Authenticatable
 {
+    /* @chisel-api */
     use HasApiTokens;
+    /* @end-chisel-api */
 
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory;

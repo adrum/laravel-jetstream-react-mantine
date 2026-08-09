@@ -49,6 +49,107 @@ function chiselSkipsNode(): bool
     );
 }
 
+/**
+ * Framework-specific file paths are supplied by the sibling chisel-paths.php.
+ *
+ * @var array{
+ *     app_layout: string,
+ *     types: string,
+ *     update_profile_form: string,
+ *     profile_show: string,
+ *     login: string,
+ *     welcome: string,
+ *     register: string,
+ *     registration_files: list<string>,
+ *     two_factor_files: list<string>,
+ *     terms_files: list<string>,
+ *     account_deletion_files: list<string>,
+ *     email_verification_files: list<string>,
+ *     teams_files: list<string>,
+ *     teams_photo_files: list<string>,
+ *     teams_factory_callers: list<string>,
+ *     api_files: list<string>,
+ *  } $paths
+ */
+$paths = require __DIR__.'/chisel-paths.php';
+
+/**
+ * Shared files carry a feature's markers and survive either way: the markers
+ * are cleaned when the feature is kept and the sections stripped when it isn't.
+ */
+$registrationSharedFiles = [
+    'config/fortify.php',
+    'app/Providers/FortifyServiceProvider.php',
+    'routes/web.php',
+    $paths['welcome'],
+    $paths['login'],
+];
+
+$emailVerificationSharedFiles = [
+    'config/fortify.php',
+    'app/Models/User.php',
+    'routes/web.php',
+    $paths['types'],
+    $paths['update_profile_form'],
+];
+
+$twoFactorSharedFiles = [
+    'config/fortify.php',
+    'app/Models/User.php',
+    'app/Providers/FortifyServiceProvider.php',
+    'database/factories/UserFactory.php',
+    $paths['types'],
+    $paths['profile_show'],
+];
+
+$termsSharedFiles = [
+    'config/jetstream.php',
+    'app/Actions/Fortify/CreateNewUser.php',
+    $paths['types'],
+    $paths['register'],
+];
+
+$teamsSharedFiles = [
+    'config/jetstream.php',
+    'app/Models/User.php',
+    'app/Providers/JetstreamServiceProvider.php',
+    'app/Actions/Fortify/CreateNewUser.php',
+    'app/Actions/Jetstream/DeleteUser.php',
+    'database/factories/UserFactory.php',
+    'database/migrations/0001_01_01_000000_create_users_table.php',
+    $paths['types'],
+    $paths['app_layout'],
+];
+
+$apiSharedFiles = [
+    'config/jetstream.php',
+    'app/Models/User.php',
+    'app/Providers/JetstreamServiceProvider.php',
+    'app/Actions/Jetstream/DeleteUser.php',
+    $paths['types'],
+    $paths['app_layout'],
+];
+
+$profilePhotoSharedFiles = [
+    'config/jetstream.php',
+    'app/Models/User.php',
+    'app/Actions/Fortify/UpdateUserProfileInformation.php',
+    'app/Actions/Jetstream/DeleteUser.php',
+    'database/factories/UserFactory.php',
+    'database/migrations/0001_01_01_000000_create_users_table.php',
+    $paths['types'],
+    $paths['app_layout'],
+    $paths['update_profile_form'],
+    ...$paths['teams_photo_files'],
+];
+
+$accountDeletionSharedFiles = [
+    'config/jetstream.php',
+    'app/Providers/JetstreamServiceProvider.php',
+    $paths['types'],
+    $paths['profile_show'],
+];
+
 return Chisel::script(__DIR__)
     ->questions([
         Question::multiselect(
@@ -76,146 +177,17 @@ return Chisel::script(__DIR__)
             hint: 'Use space to select, enter to confirm.',
         ),
     ])
-    ->selected(
-        'auth_features',
-        'registration',
-        then: function (Chisel $c) {
-            $c->files(
-                'config/fortify.php',
-                'app/Providers/FortifyServiceProvider.php',
-                'routes/web.php',
-                'resources/js/Pages/Welcome.tsx',
-                'resources/js/Pages/Auth/Login.tsx',
-            )->removeSectionMarkers('registration');
-        },
-        else: function (Chisel $c) {
-            $c->files(
-                'config/fortify.php',
-                'app/Providers/FortifyServiceProvider.php',
-                'routes/web.php',
-                'resources/js/Pages/Welcome.tsx',
-                'resources/js/Pages/Auth/Login.tsx',
-            )->removeSection('registration');
-
-            $c->files(
-                'app/Actions/Fortify/CreateNewUser.php',
-                'resources/js/Pages/Auth/Register.tsx',
-                'tests/Feature/RegistrationTest.php',
-            )->delete();
-        },
-    )
-    ->selected(
-        'auth_features',
-        'email-verification',
-        then: function (Chisel $c) {
-            $c->file('config/fortify.php')
-                ->replace('// Features::emailVerification(),', 'Features::emailVerification(),');
-
-            $c->file('app/Models/User.php')
-                ->replace('// use Illuminate\Contracts\Auth\MustVerifyEmail;', 'use Illuminate\Contracts\Auth\MustVerifyEmail;')
-                ->replace('class User extends Authenticatable', 'class User extends Authenticatable implements MustVerifyEmail');
-
-            $c->files(
-                'config/fortify.php',
-                'app/Models/User.php',
-                'routes/web.php',
-                'resources/js/types.ts',
-                'resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.tsx',
-            )->removeSectionMarkers('email-verification');
-        },
-        else: function (Chisel $c) {
-            $c->files(
-                'config/fortify.php',
-                'app/Models/User.php',
-                'routes/web.php',
-                'resources/js/types.ts',
-                'resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.tsx',
-            )->removeSection('email-verification');
-
-            $c->files(
-                'resources/js/Pages/Auth/VerifyEmail.tsx',
-                'tests/Feature/EmailVerificationTest.php',
-            )->delete();
-        },
-    )
-    ->selected(
-        'auth_features',
-        '2fa',
-        then: function (Chisel $c) {
-            $c->files(
-                'config/fortify.php',
-                'app/Models/User.php',
-                'app/Providers/FortifyServiceProvider.php',
-                'database/factories/UserFactory.php',
-                'resources/js/types.ts',
-                'resources/js/Pages/Profile/Show.tsx',
-            )->removeSectionMarkers('2fa');
-        },
-        else: function (Chisel $c) {
-            $c->files(
-                'config/fortify.php',
-                'app/Models/User.php',
-                'app/Providers/FortifyServiceProvider.php',
-                'database/factories/UserFactory.php',
-                'resources/js/types.ts',
-                'resources/js/Pages/Profile/Show.tsx',
-            )->removeSection('2fa');
-
-            $c->files(
-                'resources/js/Pages/Auth/TwoFactorChallenge.tsx',
-                'resources/js/Pages/Profile/Partials/TwoFactorAuthenticationForm.tsx',
-                'database/migrations/2025_03_21_025423_add_two_factor_columns_to_users_table.php',
-                'tests/Feature/TwoFactorAuthenticationSettingsTest.php',
-            )->delete();
-        },
-    )
-    ->selected(
-        'auth_features',
-        'terms',
-        then: function (Chisel $c) {
-            $c->file('config/jetstream.php')
-                ->replace('// Features::termsAndPrivacyPolicy(),', 'Features::termsAndPrivacyPolicy(),');
-
-            $c->files(
-                'config/jetstream.php',
-                'app/Actions/Fortify/CreateNewUser.php',
-                'resources/js/types.ts',
-                'resources/js/Pages/Auth/Register.tsx',
-            )->removeSectionMarkers('terms');
-        },
-        else: function (Chisel $c) {
-            $c->files(
-                'config/jetstream.php',
-                'app/Actions/Fortify/CreateNewUser.php',
-                'resources/js/types.ts',
-                'resources/js/Pages/Auth/Register.tsx',
-            )->removeSection('terms');
-
-            $c->files(
-                'resources/js/Pages/TermsOfService.tsx',
-                'resources/js/Pages/PrivacyPolicy.tsx',
-                'resources/markdown/terms.md',
-                'resources/markdown/policy.md',
-            )->delete();
-        },
-    )
+    // Teams is evaluated first so the ->withPersonalTeam() calls inside shared
+    // tests are stripped while those files still exist.
     ->selected(
         'jetstream_features',
         'teams',
-        then: function (Chisel $c) {
-            $c->files(
-                'config/jetstream.php',
-                'app/Models/User.php',
-                'app/Providers/JetstreamServiceProvider.php',
-                'app/Actions/Fortify/CreateNewUser.php',
-                'app/Actions/Jetstream/DeleteUser.php',
-                'database/factories/UserFactory.php',
-                'database/migrations/0001_01_01_000000_create_users_table.php',
-                'resources/js/types.ts',
-                'resources/js/Layouts/AppLayout.tsx',
-            )->removeSectionMarkers('teams');
+        then: function (Chisel $c) use ($teamsSharedFiles) {
+            $c->files(...$teamsSharedFiles)->removeSectionMarkers('teams');
         },
-        else: function (Chisel $c) {
+        else: function (Chisel $c) use ($paths, $teamsSharedFiles) {
+            // Collapse the personal-team wrapper rather than marking it, so we
+            // are not left with an empty tap() closure.
             $c->file('app/Actions/Fortify/CreateNewUser.php')->replace(
                 <<<'PHP'
                         return DB::transaction(function () use ($input) {
@@ -237,156 +209,31 @@ return Chisel::script(__DIR__)
                 PHP,
             );
 
-            $c->files(
-                'database/seeders/DatabaseSeeder.php',
-                'tests/Feature/ApiTokenPermissionsTest.php',
-                'tests/Feature/CreateApiTokenTest.php',
-                'tests/Feature/DeleteApiTokenTest.php',
-                'tests/Feature/EmailVerificationTest.php',
-                'tests/Feature/PasswordConfirmationTest.php',
-            )->replace('->withPersonalTeam()', '');
+            $c->files(...$paths['teams_factory_callers'])
+                ->replace('->withPersonalTeam()', '');
 
-            $c->files(
-                'config/jetstream.php',
-                'app/Models/User.php',
-                'app/Providers/JetstreamServiceProvider.php',
-                'app/Actions/Fortify/CreateNewUser.php',
-                'app/Actions/Jetstream/DeleteUser.php',
-                'database/factories/UserFactory.php',
-                'database/migrations/0001_01_01_000000_create_users_table.php',
-                'resources/js/types.ts',
-                'resources/js/Layouts/AppLayout.tsx',
-            )->removeSection('teams');
+            $c->files(...$teamsSharedFiles)->removeSection('teams');
 
-            $c->files(
-                'app/Actions/Jetstream/AddTeamMember.php',
-                'app/Actions/Jetstream/CreateTeam.php',
-                'app/Actions/Jetstream/DeleteTeam.php',
-                'app/Actions/Jetstream/InviteTeamMember.php',
-                'app/Actions/Jetstream/RemoveTeamMember.php',
-                'app/Actions/Jetstream/UpdateTeamName.php',
-                'app/Models/Membership.php',
-                'app/Models/Team.php',
-                'app/Models/TeamInvitation.php',
-                'app/Policies/TeamPolicy.php',
-                'database/factories/TeamFactory.php',
-                'database/migrations/2025_03_21_025431_create_teams_table.php',
-                'database/migrations/2025_03_21_025432_create_team_user_table.php',
-                'database/migrations/2025_03_21_025433_create_team_invitations_table.php',
-                'resources/js/Pages/Teams/Create.tsx',
-                'resources/js/Pages/Teams/Show.tsx',
-                'resources/js/Pages/Teams/Partials/CreateTeamForm.tsx',
-                'resources/js/Pages/Teams/Partials/DeleteTeamForm.tsx',
-                'resources/js/Pages/Teams/Partials/TeamMemberManager.tsx',
-                'resources/js/Pages/Teams/Partials/UpdateTeamNameForm.tsx',
-                'tests/Feature/CreateTeamTest.php',
-                'tests/Feature/DeleteTeamTest.php',
-                'tests/Feature/InviteTeamMemberTest.php',
-                'tests/Feature/LeaveTeamTest.php',
-                'tests/Feature/RemoveTeamMemberTest.php',
-                'tests/Feature/UpdateTeamMemberRoleTest.php',
-                'tests/Feature/UpdateTeamNameTest.php',
-            )->delete();
+            $c->files(...$paths['teams_files'])->delete();
         },
     )
     ->selected(
         'jetstream_features',
         'api',
-        then: function (Chisel $c) {
+        then: function (Chisel $c) use ($apiSharedFiles) {
             $c->file('config/jetstream.php')
                 ->replace('// Features::api(),', 'Features::api(),');
 
-            $c->files(
-                'config/jetstream.php',
-                'app/Providers/JetstreamServiceProvider.php',
-                'app/Actions/Jetstream/DeleteUser.php',
-                'resources/js/types.ts',
-                'resources/js/Layouts/AppLayout.tsx',
-            )->removeSectionMarkers('api');
+            $c->files(...$apiSharedFiles)->removeSectionMarkers('api');
         },
-        else: function (Chisel $c) {
-            $c->files(
-                'config/jetstream.php',
-                'app/Providers/JetstreamServiceProvider.php',
-                'app/Actions/Jetstream/DeleteUser.php',
-                'resources/js/types.ts',
-                'resources/js/Layouts/AppLayout.tsx',
-            )->removeSection('api');
+        else: function (Chisel $c) use ($paths, $apiSharedFiles) {
+            $c->files(...$apiSharedFiles)->removeSection('api');
 
-            $c->files(
-                'resources/js/Pages/API/Index.tsx',
-                'resources/js/Pages/API/Partials/APITokenManager.tsx',
-                'tests/Feature/ApiTokenPermissionsTest.php',
-                'tests/Feature/CreateApiTokenTest.php',
-                'tests/Feature/DeleteApiTokenTest.php',
-            )->delete();
+            $c->files(...$paths['api_files'])->delete();
         },
     )
-    ->selected(
-        'jetstream_features',
-        'profile-photos',
-        then: function (Chisel $c) {
-            $c->file('config/jetstream.php')
-                ->replace('// Features::profilePhotos(),', 'Features::profilePhotos(),');
-
-            $c->files(
-                'config/jetstream.php',
-                'app/Models/User.php',
-                'app/Actions/Fortify/UpdateUserProfileInformation.php',
-                'app/Actions/Jetstream/DeleteUser.php',
-                'database/factories/UserFactory.php',
-                'database/migrations/0001_01_01_000000_create_users_table.php',
-                'resources/js/types.ts',
-                'resources/js/Layouts/AppLayout.tsx',
-                'resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.tsx',
-                'resources/js/Pages/Teams/Partials/CreateTeamForm.tsx',
-                'resources/js/Pages/Teams/Partials/TeamMemberManager.tsx',
-                'resources/js/Pages/Teams/Partials/UpdateTeamNameForm.tsx',
-            )->removeSectionMarkers('profile-photos');
-        },
-        else: function (Chisel $c) {
-            $c->files(
-                'config/jetstream.php',
-                'app/Models/User.php',
-                'app/Actions/Fortify/UpdateUserProfileInformation.php',
-                'app/Actions/Jetstream/DeleteUser.php',
-                'database/factories/UserFactory.php',
-                'database/migrations/0001_01_01_000000_create_users_table.php',
-                'resources/js/types.ts',
-                'resources/js/Layouts/AppLayout.tsx',
-                'resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.tsx',
-                'resources/js/Pages/Teams/Partials/CreateTeamForm.tsx',
-                'resources/js/Pages/Teams/Partials/TeamMemberManager.tsx',
-                'resources/js/Pages/Teams/Partials/UpdateTeamNameForm.tsx',
-            )->removeSection('profile-photos');
-        },
-    )
-    ->selected(
-        'jetstream_features',
-        'account-deletion',
-        then: function (Chisel $c) {
-            $c->files(
-                'config/jetstream.php',
-                'app/Providers/JetstreamServiceProvider.php',
-                'resources/js/types.ts',
-                'resources/js/Pages/Profile/Show.tsx',
-            )->removeSectionMarkers('account-deletion');
-        },
-        else: function (Chisel $c) {
-            $c->files(
-                'config/jetstream.php',
-                'app/Providers/JetstreamServiceProvider.php',
-                'resources/js/types.ts',
-                'resources/js/Pages/Profile/Show.tsx',
-            )->removeSection('account-deletion');
-
-            $c->files(
-                'app/Actions/Jetstream/DeleteUser.php',
-                'resources/js/Pages/Profile/Partials/DeleteUserForm.tsx',
-                'tests/Feature/DeleteAccountTest.php',
-            )->delete();
-        },
-    )
+    // Jetstream's roles carry both the team member roles and the API token
+    // permissions, so they stay as long as either feature is in play.
     ->selectedAny(
         'jetstream_features',
         ['teams', 'api'],
@@ -399,7 +246,106 @@ return Chisel::script(__DIR__)
                 ->removeSection('teams-or-api');
         },
     )
+    ->selected(
+        'jetstream_features',
+        'profile-photos',
+        then: function (Chisel $c) use ($profilePhotoSharedFiles) {
+            $c->file('config/jetstream.php')
+                ->replace('// Features::profilePhotos(),', 'Features::profilePhotos(),');
+
+            $c->files(...$profilePhotoSharedFiles)->removeSectionMarkers('profile-photos');
+        },
+        else: function (Chisel $c) use ($profilePhotoSharedFiles) {
+            $c->files(...$profilePhotoSharedFiles)->removeSection('profile-photos');
+        },
+    )
+    ->selected(
+        'jetstream_features',
+        'account-deletion',
+        then: function (Chisel $c) use ($accountDeletionSharedFiles) {
+            $c->files(...$accountDeletionSharedFiles)->removeSectionMarkers('account-deletion');
+        },
+        else: function (Chisel $c) use ($paths, $accountDeletionSharedFiles) {
+            $c->files(...$accountDeletionSharedFiles)->removeSection('account-deletion');
+
+            $c->files(...$paths['account_deletion_files'])->delete();
+        },
+    )
+    ->selected(
+        'auth_features',
+        'registration',
+        then: function (Chisel $c) use ($registrationSharedFiles) {
+            $c->files(...$registrationSharedFiles)->removeSectionMarkers('registration');
+        },
+        else: function (Chisel $c) use ($paths, $registrationSharedFiles) {
+            $c->files(...$registrationSharedFiles)->removeSection('registration');
+
+            $c->files(...$paths['registration_files'])->delete();
+        },
+    )
+    ->selected(
+        'auth_features',
+        'email-verification',
+        then: function (Chisel $c) use ($emailVerificationSharedFiles) {
+            $c->file('config/fortify.php')
+                ->replace('// Features::emailVerification(),', 'Features::emailVerification(),');
+
+            $c->file('app/Models/User.php')
+                ->replace('// use Illuminate\Contracts\Auth\MustVerifyEmail;', 'use Illuminate\Contracts\Auth\MustVerifyEmail;')
+                ->replace('class User extends Authenticatable', 'class User extends Authenticatable implements MustVerifyEmail');
+
+            $c->files(...$emailVerificationSharedFiles)->removeSectionMarkers('email-verification');
+        },
+        else: function (Chisel $c) use ($paths, $emailVerificationSharedFiles) {
+            $c->files(...$emailVerificationSharedFiles)->removeSection('email-verification');
+
+            $c->files(...$paths['email_verification_files'])->delete();
+        },
+    )
+    ->selected(
+        'auth_features',
+        '2fa',
+        then: function (Chisel $c) use ($twoFactorSharedFiles) {
+            $c->files(...$twoFactorSharedFiles)->removeSectionMarkers('2fa');
+        },
+        else: function (Chisel $c) use ($paths, $twoFactorSharedFiles) {
+            $c->files(...$twoFactorSharedFiles)->removeSection('2fa');
+
+            $c->files(...$paths['two_factor_files'])->delete();
+        },
+    )
+    ->selected(
+        'auth_features',
+        'terms',
+        then: function (Chisel $c) use ($termsSharedFiles) {
+            $c->file('config/jetstream.php')
+                ->replace('// Features::termsAndPrivacyPolicy(),', 'Features::termsAndPrivacyPolicy(),');
+
+            $c->files(...$termsSharedFiles)->removeSectionMarkers('terms');
+        },
+        else: function (Chisel $c) use ($paths, $termsSharedFiles) {
+            $c->files(...$termsSharedFiles)->removeSection('terms');
+
+            $c->files(...$paths['terms_files'])->delete();
+        },
+    )
     ->apply(function (Chisel $c): void {
+        // Prune directories left empty after a feature's files were deleted
+        // (deepest first so parents become empty before we reach them).
+        foreach ([
+            'resources/js/Pages/Teams/Partials',
+            'resources/js/Pages/Teams',
+            'resources/js/Pages/API/Partials',
+            'resources/js/Pages/API',
+            'resources/markdown',
+        ] as $dir) {
+            $path = __DIR__.'/'.$dir;
+
+            if (is_dir($path) && count(scandir($path)) === 2) {
+                @rmdir($path);
+            }
+        }
+
         chiselRun(['composer', 'lint'], 'Composer Lint');
 
         if (! chiselSkipsNode()) {
@@ -412,5 +358,6 @@ return Chisel::script(__DIR__)
         $c->files(
             'app/Console/Commands/InstallFeaturesCommand.php',
             'chisel.php',
+            'chisel-paths.php',
         )->delete();
     });
