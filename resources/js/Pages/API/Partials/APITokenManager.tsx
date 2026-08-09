@@ -236,8 +236,9 @@ export default function APITokenManager({
       <DialogModal
         opened={displayingToken}
         onClose={() => setDisplayingToken(false)}
+        title={'API Token'}
       >
-        <DialogModal.Content title={'API Token'}>
+        <DialogModal.Content>
           <div>
             Please copy your new API token. For your security, it won't be shown
             again.
@@ -258,8 +259,9 @@ export default function APITokenManager({
       <DialogModal
         opened={!!managingPermissionsFor}
         onClose={() => setManagingPermissionsFor(null)}
+        title={'API Token Permissions'}
       >
-        <DialogModal.Content title={'API Token Permissions'}>
+        <DialogModal.Content>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {availablePermissions.map(permission => (
               <div key={permission}>

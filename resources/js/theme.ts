@@ -45,13 +45,15 @@ const theme = createTheme({
 
   components: {
     Anchor: Anchor.extend({
+      // Mantine types defaultProps from the component's own props, which omit
+      // the polymorphic `component` prop, so it has to be asserted in.
       defaultProps: {
         component: Link,
         underline: 'always',
         classNames: {
           root: 'text-foreground! hover:text-accent',
         },
-      },
+      } as Parameters<typeof Anchor.extend>[0]['defaultProps'],
     }),
     Button: Button.extend({
       defaultProps: {
