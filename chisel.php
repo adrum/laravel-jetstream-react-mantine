@@ -192,7 +192,7 @@ return Chisel::script(__DIR__)
                 'passkeys' => 'Passkeys',
                 'terms' => 'Terms of service & privacy policy',
             ],
-            default: ['registration', '2fa', 'passkeys'],
+            default: ['registration', 'email-verification', '2fa', 'passkeys'],
             hint: 'Use space to select, enter to confirm.',
         ),
         Question::multiselect(
@@ -204,7 +204,7 @@ return Chisel::script(__DIR__)
                 'profile-photos' => 'Profile photos',
                 'account-deletion' => 'Account deletion',
             ],
-            default: ['teams', 'account-deletion'],
+            default: ['teams', 'api', 'account-deletion'],
             hint: 'Use space to select, enter to confirm.',
         ),
     ])
@@ -252,9 +252,6 @@ return Chisel::script(__DIR__)
         'jetstream_features',
         'api',
         then: function (Chisel $c) use ($apiSharedFiles) {
-            $c->file('config/jetstream.php')
-                ->replace('// Features::api(),', 'Features::api(),');
-
             $c->files(...$apiSharedFiles)->removeSectionMarkers('api');
         },
         else: function (Chisel $c) use ($paths, $apiSharedFiles) {
@@ -318,21 +315,16 @@ return Chisel::script(__DIR__)
         'auth_features',
         'email-verification',
         then: function (Chisel $c) use ($emailVerificationSharedFiles) {
-            $c->file('config/fortify.php')
-                ->replace('// Features::emailVerification(),', 'Features::emailVerification(),');
-
-            // Runs before the passkeys question, so the class still carries
-            // PasskeyUser here and the interface list has to be extended
-            // rather than started from scratch.
-            $c->file('app/Models/User.php')
-                ->replace('// use Illuminate\Contracts\Auth\MustVerifyEmail;', 'use Illuminate\Contracts\Auth\MustVerifyEmail;')
-                ->replace('implements PasskeyUser', 'implements MustVerifyEmail, PasskeyUser')
-                ->replace("class User extends Authenticatable\n{", "class User extends Authenticatable implements MustVerifyEmail\n{");
-
             $c->files(...$emailVerificationSharedFiles)->removeSectionMarkers('email-verification');
         },
         else: function (Chisel $c) use ($paths, $emailVerificationSharedFiles) {
             $c->files(...$emailVerificationSharedFiles)->removeSection('email-verification');
+
+            // The interface list is trimmed rather than marked so that dropping
+            // email verification and passkeys in any order stays valid PHP.
+            $c->file('app/Models/User.php')
+                ->replace('implements MustVerifyEmail, PasskeyUser', 'implements PasskeyUser')
+                ->replace(' implements MustVerifyEmail', '');
 
             $c->files(...$paths['email_verification_files'])->delete();
         },

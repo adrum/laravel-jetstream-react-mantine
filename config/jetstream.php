@@ -65,7 +65,7 @@ return [
         // Features::profilePhotos(),
         /* @end-chisel-profile-photos */
         /* @chisel-api */
-        // Features::api(),
+        Features::api(),
         /* @end-chisel-api */
         /* @chisel-teams */
         Features::teams(['invitations' => true]),

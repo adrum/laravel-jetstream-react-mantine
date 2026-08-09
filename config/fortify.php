@@ -174,7 +174,7 @@ return [
         /* @end-chisel-registration */
         Features::resetPasswords(),
         /* @chisel-email-verification */
-        // Features::emailVerification(),
+        Features::emailVerification(),
         /* @end-chisel-email-verification */
         Features::updateProfileInformation(),
         Features::updatePasswords(),

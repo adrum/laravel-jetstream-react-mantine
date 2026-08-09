@@ -2,32 +2,32 @@
 
 namespace App\Models;
 
-/* @chisel-email-verification */
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-/* @end-chisel-email-verification */
 use Database\Factories\UserFactory;
+/* @chisel-email-verification */
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+/* @end-chisel-email-verification */
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-/* @chisel-passkeys */
 use Illuminate\Notifications\Notifiable;
+/* @chisel-passkeys */
 use Laravel\Fortify\Contracts\PasskeyUser;
+use Laravel\Fortify\PasskeyAuthenticatable;
 /* @end-chisel-passkeys */
 /* @chisel-2fa */
-use Laravel\Fortify\PasskeyAuthenticatable;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 /* @end-chisel-2fa */
 /* @chisel-profile-photos */
-use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Jetstream\HasProfilePhoto;
 /* @end-chisel-profile-photos */
 /* @chisel-teams */
-use Laravel\Jetstream\HasProfilePhoto;
+use Laravel\Jetstream\HasTeams;
 /* @end-chisel-teams */
 /* @chisel-api */
-use Laravel\Jetstream\HasTeams;
 use Laravel\Sanctum\HasApiTokens;
 
 /* @end-chisel-api */
 
-class User extends Authenticatable implements PasskeyUser
+class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /* @chisel-api */
     use HasApiTokens;
