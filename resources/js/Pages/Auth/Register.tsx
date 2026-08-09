@@ -2,27 +2,41 @@ import { Link, useForm, Head } from '@inertiajs/react';
 import classNames from 'classnames';
 import React from 'react';
 import useRoute from '@/Hooks/useRoute';
+/* @chisel-terms */
 import useTypedPage from '@/Hooks/useTypedPage';
+/* @end-chisel-terms */
 import AuthenticationCard from '@/Components/AuthenticationCard';
-import { Checkbox, TextInput, Button } from '@mantine/core';
+import {
+  /* @chisel-terms */
+  Checkbox,
+  /* @end-chisel-terms */
+  TextInput,
+  Button,
+} from '@mantine/core';
 
 type FormProps = {
   name: string;
   email: string;
   password: string;
   password_confirmation: string;
+  /* @chisel-terms */
   terms: boolean;
+  /* @end-chisel-terms */
 };
 
 export default function Register() {
+  /* @chisel-terms */
   const page = useTypedPage();
+  /* @end-chisel-terms */
   const route = useRoute();
   const form = useForm<FormProps>({
     name: '',
     email: '',
     password: '',
     password_confirmation: '',
+    /* @chisel-terms */
     terms: false,
+    /* @end-chisel-terms */
   });
 
   function onSubmit(e: React.FormEvent) {
@@ -95,6 +109,7 @@ export default function Register() {
           />
         </div>
 
+        {/* @chisel-terms */}
         {page.props.jetstream.hasTermsAndPrivacyPolicyFeature && (
           <div className="mt-4">
             <div className="flex items-center">
@@ -129,6 +144,7 @@ export default function Register() {
             </div>
           </div>
         )}
+        {/* @end-chisel-terms */}
 
         <div className="flex items-center justify-end mt-4">
           <Link

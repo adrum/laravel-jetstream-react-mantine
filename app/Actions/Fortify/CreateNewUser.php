@@ -2,13 +2,20 @@
 
 namespace App\Actions\Fortify;
 
+/* @chisel-teams */
 use App\Models\Team;
+/* @end-chisel-teams */
 use App\Models\User;
+/* @chisel-teams */
 use Illuminate\Support\Facades\DB;
+/* @end-chisel-teams */
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
+/* @chisel-terms */
 use Laravel\Jetstream\Jetstream;
+
+/* @end-chisel-terms */
 
 class CreateNewUser implements CreatesNewUsers
 {
@@ -25,7 +32,9 @@ class CreateNewUser implements CreatesNewUsers
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => $this->passwordRules(),
+            /* @chisel-terms */
             'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature() ? ['accepted', 'required'] : '',
+            /* @end-chisel-terms */
         ])->validate();
 
         return DB::transaction(function () use ($input) {
@@ -39,6 +48,7 @@ class CreateNewUser implements CreatesNewUsers
         });
     }
 
+    /* @chisel-teams */
     /**
      * Create a personal team for the user.
      */
@@ -50,4 +60,5 @@ class CreateNewUser implements CreatesNewUsers
             'personal_team' => true,
         ]));
     }
+    /* @end-chisel-teams */
 }

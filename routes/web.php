@@ -7,7 +7,9 @@ use Inertia\Inertia;
 Route::get('/', function () {
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
+        /* @chisel-registration */
         'canRegister' => Route::has('register'),
+        /* @end-chisel-registration */
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
     ]);
@@ -16,7 +18,9 @@ Route::get('/', function () {
 Route::middleware([
     'auth:sanctum',
     config('jetstream.auth_session'),
+    /* @chisel-email-verification */
     'verified',
+    /* @end-chisel-email-verification */
 ])->group(function () {
     Route::get('/dashboard', function () {
         return Inertia::render('Dashboard');

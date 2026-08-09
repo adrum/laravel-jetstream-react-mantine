@@ -90,12 +90,14 @@ export default function Login({ canResetPassword, status }: Props) {
           )}
 
           <div className="flex items-center justify-end">
+            {/* @chisel-registration */}
             <Link
               href={route('register')}
               className="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
             >
               Need an account?
             </Link>
+            {/* @end-chisel-registration */}
 
             <Button
               type="submit"

@@ -3,7 +3,8 @@
   "type": "module",
   "scripts": {
     "build": "vite build && vite build --ssr",
-    "dev": "vite"
+    "dev": "vite",
+    "format": "prettier --write resources/js"
   },
   "devDependencies": {
     "@prettier/plugin-php": "^0.22.4",

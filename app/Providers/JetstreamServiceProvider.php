@@ -2,13 +2,19 @@
 
 namespace App\Providers;
 
+/* @chisel-teams */
 use App\Actions\Jetstream\AddTeamMember;
 use App\Actions\Jetstream\CreateTeam;
 use App\Actions\Jetstream\DeleteTeam;
+/* @end-chisel-teams */
+/* @chisel-account-deletion */
 use App\Actions\Jetstream\DeleteUser;
+/* @end-chisel-account-deletion */
+/* @chisel-teams */
 use App\Actions\Jetstream\InviteTeamMember;
 use App\Actions\Jetstream\RemoveTeamMember;
 use App\Actions\Jetstream\UpdateTeamName;
+/* @end-chisel-teams */
 use Illuminate\Support\ServiceProvider;
 use Laravel\Jetstream\Jetstream;
 
@@ -29,13 +35,17 @@ class JetstreamServiceProvider extends ServiceProvider
     {
         $this->configurePermissions();
 
+        /* @chisel-teams */
         Jetstream::createTeamsUsing(CreateTeam::class);
         Jetstream::updateTeamNamesUsing(UpdateTeamName::class);
         Jetstream::addTeamMembersUsing(AddTeamMember::class);
         Jetstream::inviteTeamMembersUsing(InviteTeamMember::class);
         Jetstream::removeTeamMembersUsing(RemoveTeamMember::class);
         Jetstream::deleteTeamsUsing(DeleteTeam::class);
+        /* @end-chisel-teams */
+        /* @chisel-account-deletion */
         Jetstream::deleteUsersUsing(DeleteUser::class);
+        /* @end-chisel-account-deletion */
     }
 
     /**
@@ -43,8 +53,11 @@ class JetstreamServiceProvider extends ServiceProvider
      */
     protected function configurePermissions(): void
     {
+        /* @chisel-api */
         Jetstream::defaultApiTokenPermissions(['read']);
+        /* @end-chisel-api */
 
+        /* @chisel-teams-or-api */
         Jetstream::role('admin', 'Administrator', [
             'create',
             'read',
@@ -57,5 +70,6 @@ class JetstreamServiceProvider extends ServiceProvider
             'create',
             'update',
         ])->description('Editor users have the ability to read, create, and update.');
+        /* @end-chisel-teams-or-api */
     }
 }

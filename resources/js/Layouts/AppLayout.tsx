@@ -8,7 +8,9 @@ import ApplicationMark from '@/Components/ApplicationMark';
 import Banner from '@/Components/Banner';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
+/* @chisel-teams */
 import { Team } from '@/types';
+/* @end-chisel-teams */
 import { Button, Menu, useMantineColorScheme } from '@mantine/core';
 import { useAppearance } from '@/Hooks/useAppearance';
 
@@ -28,6 +30,7 @@ export default function AppLayout({
   const [showingNavigationDropdown, setShowingNavigationDropdown] =
     useState(false);
 
+  /* @chisel-teams */
   function switchToTeam(e: React.FormEvent, team: Team) {
     e.preventDefault();
     router.put(
@@ -41,6 +44,7 @@ export default function AppLayout({
     );
   }
 
+  /* @end-chisel-teams */
   function logout(e: React.FormEvent) {
     e.preventDefault();
     router.post(route('logout'));
@@ -77,6 +81,7 @@ export default function AppLayout({
               </div>
 
               <div className="hidden sm:flex sm:items-center sm:ml-6">
+                {/* @chisel-teams */}
                 <div className="ml-3 relative">
                   {/* <!-- Teams Dropdown --> */}
                   {page.props.jetstream.hasTeamFeatures ? (
@@ -161,6 +166,7 @@ export default function AppLayout({
                     </Menu>
                   ) : null}
                 </div>
+                {/* @end-chisel-teams */}
 
                 {/* <!-- Settings Dropdown --> */}
                 <div className="ml-3 relative">
@@ -172,13 +178,17 @@ export default function AppLayout({
                         size="sm"
                         radius="xl"
                       >
+                        {/* @chisel-profile-photos */}
                         {page.props.jetstream.managesProfilePhotos ? (
                           <img
                             className="h-8 w-8 rounded-full object-cover"
                             src={page.props.auth.user?.profile_photo_url}
                             alt={page.props.auth.user?.name}
                           />
-                        ) : (
+                        ) : null}
+                        {/* @end-chisel-profile-photos */}
+
+                        {!page.props.jetstream.managesProfilePhotos ? (
                           <span className="inline-flex rounded-md">
                             {page.props.auth.user?.name}
 
@@ -195,7 +205,7 @@ export default function AppLayout({
                               />
                             </svg>
                           </span>
-                        )}
+                        ) : null}
                       </Button>
                     </Menu.Target>
 
@@ -207,6 +217,7 @@ export default function AppLayout({
                         Profile
                       </Menu.Item>
 
+                      {/* @chisel-api */}
                       {page.props.jetstream.hasApiFeatures ? (
                         <Menu.Item
                           component={Link}
@@ -215,6 +226,7 @@ export default function AppLayout({
                           API Tokens
                         </Menu.Item>
                       ) : null}
+                      {/* @end-chisel-api */}
 
                       <Menu.Divider />
 
@@ -289,6 +301,7 @@ export default function AppLayout({
             {/* <!-- Responsive Settings Options --> */}
             <div className="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
               <div className="flex items-center px-4">
+                {/* @chisel-profile-photos */}
                 {page.props.jetstream.managesProfilePhotos ? (
                   <div className="shrink-0 mr-3">
                     <img
@@ -298,6 +311,7 @@ export default function AppLayout({
                     />
                   </div>
                 ) : null}
+                {/* @end-chisel-profile-photos */}
 
                 <div>
                   <div className="font-medium text-base text-gray-800 dark:text-gray-200">
@@ -317,6 +331,7 @@ export default function AppLayout({
                   Profile
                 </ResponsiveNavLink>
 
+                {/* @chisel-api */}
                 {page.props.jetstream.hasApiFeatures ? (
                   <ResponsiveNavLink
                     href={route('api-tokens.index')}
@@ -325,12 +340,14 @@ export default function AppLayout({
                     API Tokens
                   </ResponsiveNavLink>
                 ) : null}
+                {/* @end-chisel-api */}
 
                 {/* <!-- Authentication --> */}
                 <form method="POST" onSubmit={logout}>
                   <ResponsiveNavLink as="button">Log Out</ResponsiveNavLink>
                 </form>
 
+                {/* @chisel-teams */}
                 {/* <!-- Team Management --> */}
                 {page.props.jetstream.hasTeamFeatures ? (
                   <>
@@ -390,6 +407,7 @@ export default function AppLayout({
                     ))}
                   </>
                 ) : null}
+                {/* @end-chisel-teams */}
               </div>
             </div>
           </div>

@@ -55,11 +55,13 @@ export default function UpdateTeamNameForm({ team, permissions }: Props) {
         <InputLabel>Team Owner</InputLabel>
 
         <div className="flex items-center mt-2">
+          {/* @chisel-profile-photos */}
           <img
             className="w-12 h-12 rounded-full object-cover"
             src={team.owner.profile_photo_url}
             alt={team.owner.name}
           />
+          {/* @end-chisel-profile-photos */}
 
           <div className="ml-4 leading-tight">
             <div className="text-gray-900 dark:text-white">

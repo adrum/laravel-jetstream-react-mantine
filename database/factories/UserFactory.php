@@ -2,12 +2,17 @@
 
 namespace Database\Factories;
 
+/* @chisel-teams */
 use App\Models\Team;
+/* @end-chisel-teams */
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+/* @chisel-teams */
 use Laravel\Jetstream\Features;
+
+/* @end-chisel-teams */
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
@@ -31,11 +36,17 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            /* @chisel-2fa */
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
+            /* @end-chisel-2fa */
             'remember_token' => Str::random(10),
+            /* @chisel-profile-photos */
             'profile_photo_path' => null,
+            /* @end-chisel-profile-photos */
+            /* @chisel-teams */
             'current_team_id' => null,
+            /* @end-chisel-teams */
         ];
     }
 
@@ -49,6 +60,7 @@ class UserFactory extends Factory
         ]);
     }
 
+    /* @chisel-teams */
     /**
      * Indicate that the user should have a personal team.
      */
@@ -69,4 +81,5 @@ class UserFactory extends Factory
             'ownedTeams'
         );
     }
+    /* @end-chisel-teams */
 }

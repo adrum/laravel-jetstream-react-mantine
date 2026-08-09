@@ -1,7 +1,11 @@
 import React from 'react';
+/* @chisel-account-deletion */
 import DeleteUserForm from '@/Pages/Profile/Partials/DeleteUserForm';
+/* @end-chisel-account-deletion */
 import LogoutOtherBrowserSessions from '@/Pages/Profile/Partials/LogoutOtherBrowserSessionsForm';
+/* @chisel-2fa */
 import TwoFactorAuthenticationForm from '@/Pages/Profile/Partials/TwoFactorAuthenticationForm';
+/* @end-chisel-2fa */
 import UpdatePasswordForm from '@/Pages/Profile/Partials/UpdatePasswordForm';
 import UpdateProfileInformationForm from '@/Pages/Profile/Partials/UpdateProfileInformationForm';
 import useTypedPage from '@/Hooks/useTypedPage';
@@ -11,12 +15,16 @@ import { Session } from '@/types';
 
 interface Props {
   sessions: Session[];
+  /* @chisel-2fa */
   confirmsTwoFactorAuthentication: boolean;
+  /* @end-chisel-2fa */
 }
 
 export default function Show({
   sessions,
+  /* @chisel-2fa */
   confirmsTwoFactorAuthentication,
+  /* @end-chisel-2fa */
 }: Props) {
   const page = useTypedPage();
 
@@ -47,6 +55,7 @@ export default function Show({
             </div>
           ) : null}
 
+          {/* @chisel-2fa */}
           {page.props.jetstream.canManageTwoFactorAuthentication ? (
             <div className="mt-10 sm:mt-0">
               <TwoFactorAuthenticationForm
@@ -56,11 +65,13 @@ export default function Show({
               <SectionBorder />
             </div>
           ) : null}
+          {/* @end-chisel-2fa */}
 
           <div className="mt-10 sm:mt-0">
             <LogoutOtherBrowserSessions sessions={sessions} />
           </div>
 
+          {/* @chisel-account-deletion */}
           {page.props.jetstream.hasAccountDeletionFeatures ? (
             <>
               <SectionBorder />
@@ -70,6 +81,7 @@ export default function Show({
               </div>
             </>
           ) : null}
+          {/* @end-chisel-account-deletion */}
         </div>
       </div>
     </AppLayout>

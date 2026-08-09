@@ -1,4 +1,6 @@
+/* @chisel-profile-photos */
 import { router } from '@inertiajs/core';
+/* @end-chisel-profile-photos */
 import { Link, useForm } from '@inertiajs/react';
 import classNames from 'classnames';
 import React, { useRef, useState } from 'react';
@@ -7,7 +9,14 @@ import ActionMessage from '@/Components/ActionMessage';
 import FormSection from '@/Components/FormSection';
 import { User } from '@/types';
 import useTypedPage from '@/Hooks/useTypedPage';
-import { Button, InputError, InputLabel, TextInput } from '@mantine/core';
+import {
+  Button,
+  /* @chisel-profile-photos */
+  InputError,
+  InputLabel,
+  /* @end-chisel-profile-photos */
+  TextInput,
+} from '@mantine/core';
 
 interface Props {
   user: User;
@@ -18,22 +27,31 @@ export default function UpdateProfileInformationForm({ user }: Props) {
     _method: 'PUT',
     name: user.name,
     email: user.email,
+    /* @chisel-profile-photos */
     photo: null as File | null,
+    /* @end-chisel-profile-photos */
   });
   const route = useRoute();
+  /* @chisel-profile-photos */
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const photoRef = useRef<HTMLInputElement>(null);
+  /* @end-chisel-profile-photos */
   const page = useTypedPage();
+  /* @chisel-email-verification */
   const [verificationLinkSent, setVerificationLinkSent] = useState(false);
+  /* @end-chisel-email-verification */
 
   function updateProfileInformation() {
     form.post(route('user-profile-information.update'), {
       errorBag: 'updateProfileInformation',
       preserveScroll: true,
+      /* @chisel-profile-photos */
       onSuccess: () => clearPhotoFileInput(),
+      /* @end-chisel-profile-photos */
     });
   }
 
+  /* @chisel-profile-photos */
   function selectNewPhoto() {
     photoRef.current?.click();
   }
@@ -73,6 +91,7 @@ export default function UpdateProfileInformationForm({ user }: Props) {
     }
   }
 
+  /* @end-chisel-profile-photos */
   return (
     <FormSection
       onSubmit={updateProfileInformation}
@@ -94,6 +113,7 @@ export default function UpdateProfileInformationForm({ user }: Props) {
         </>
       )}
     >
+      {/* @chisel-profile-photos */}
       {/* <!-- Profile Photo --> */}
       {page.props.jetstream.managesProfilePhotos ? (
         <div className="col-span-6 sm:col-span-4">
@@ -153,6 +173,7 @@ export default function UpdateProfileInformationForm({ user }: Props) {
           <InputError className="mt-2">{form.errors.photo}</InputError>
         </div>
       ) : null}
+      {/* @end-chisel-profile-photos */}
 
       {/* <!-- Name --> */}
       <div className="col-span-6 sm:col-span-4">
@@ -180,6 +201,7 @@ export default function UpdateProfileInformationForm({ user }: Props) {
           onChange={e => form.setData('email', e.currentTarget.value)}
         />
 
+        {/* @chisel-email-verification */}
         {page.props.jetstream.hasEmailVerification &&
         user.email_verified_at === null ? (
           <div>
@@ -205,6 +227,7 @@ export default function UpdateProfileInformationForm({ user }: Props) {
             )}
           </div>
         ) : null}
+        {/* @end-chisel-email-verification */}
       </div>
     </FormSection>
   );

@@ -7,14 +7,18 @@ import { useAppearance } from '@/Hooks/useAppearance';
 
 interface Props {
   canLogin: boolean;
+  /* @chisel-registration */
   canRegister: boolean;
+  /* @end-chisel-registration */
   laravelVersion: string;
   phpVersion: string;
 }
 
 export default function Welcome({
   canLogin,
+  /* @chisel-registration */
   canRegister,
+  /* @end-chisel-registration */
   laravelVersion,
   phpVersion,
 }: Props) {
@@ -45,6 +49,7 @@ export default function Welcome({
                   Log in
                 </Link>
 
+                {/* @chisel-registration */}
                 {canRegister ? (
                   <Link
                     href={route('register')}
@@ -53,6 +58,7 @@ export default function Welcome({
                     Register
                   </Link>
                 ) : null}
+                {/* @end-chisel-registration */}
               </>
             )}
           </div>
