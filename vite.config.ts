@@ -16,4 +16,15 @@ export default defineConfig({
       '@': '/resources/js',
     },
   },
+  server: {
+    watch: {
+      ignored: [
+        '**/.agents/**',
+        '**/.claude/**',
+        '**/.cursor/**',
+        '**/.junie/**',
+        '**/vendor/**',
+      ],
+    },
+  },
 });
