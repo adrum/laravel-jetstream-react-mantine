@@ -12,7 +12,6 @@ import {
   TextInput,
   Textarea,
   createTheme,
-  virtualColor,
 } from '@mantine/core';
 import { DateTimePicker } from '@mantine/dates';
 
@@ -20,10 +19,18 @@ import { Link } from '@inertiajs/react';
 import '@mantine/core/styles.css';
 import '@mantine/dates/styles.css';
 import '@mantine/notifications/styles.css';
+import { colors } from './colors';
 
 const InputStyles = {
   label: {
     color: 'var(--foreground)',
+  },
+  wrapper: {
+    '--input-bd': 'var(--border)',
+    '--input-bd-focus': 'var(--color-primary-500)',
+    '&:focusWithin': {
+      '--input-bd': 'var(--color-primary-500)',
+    },
   },
   input: {
     color: 'var(--foreground)',
@@ -32,16 +39,15 @@ const InputStyles = {
 };
 
 const theme = createTheme({
-  primaryColor: 'indigo',
-  colors: {
-    primary: virtualColor({
-      name: 'primary',
-      dark: 'white',
-      light: 'purple',
-    }),
-  },
+  colors,
+
+  primaryColor: 'primary',
+
+  primaryShade: 5,
 
   defaultRadius: 'md',
+
+  autoContrast: true,
 
   components: {
     Anchor: Anchor.extend({
@@ -57,7 +63,7 @@ const theme = createTheme({
     }),
     Button: Button.extend({
       defaultProps: {
-        size: 'sm',
+        size: 'md',
         classNames: {
           root: 'rounded-full',
         },
@@ -65,7 +71,7 @@ const theme = createTheme({
     }),
     TextInput: TextInput.extend({
       defaultProps: {
-        size: 'sm',
+        size: 'md',
         styles: {
           ...InputStyles,
         },
@@ -73,7 +79,7 @@ const theme = createTheme({
     }),
     PasswordInput: PasswordInput.extend({
       defaultProps: {
-        size: 'sm',
+        size: 'md',
         styles: {
           ...InputStyles,
         },
@@ -81,7 +87,7 @@ const theme = createTheme({
     }),
     Textarea: Textarea.extend({
       defaultProps: {
-        size: 'sm',
+        size: 'md',
         styles: {
           ...InputStyles,
         },
@@ -89,7 +95,7 @@ const theme = createTheme({
     }),
     JsonInput: JsonInput.extend({
       defaultProps: {
-        size: 'sm',
+        size: 'md',
         styles: {
           ...InputStyles,
         },
@@ -97,7 +103,7 @@ const theme = createTheme({
     }),
     DateTimePicker: DateTimePicker.extend({
       defaultProps: {
-        size: 'sm',
+        size: 'md',
         styles: {
           ...InputStyles,
         },
@@ -105,7 +111,7 @@ const theme = createTheme({
     }),
     NumberInput: NumberInput.extend({
       defaultProps: {
-        size: 'sm',
+        size: 'md',
         styles: {
           ...InputStyles,
         },
@@ -113,7 +119,7 @@ const theme = createTheme({
     }),
     NativeSelect: NativeSelect.extend({
       defaultProps: {
-        size: 'sm',
+        size: 'md',
         styles: {
           ...InputStyles,
         },
@@ -121,7 +127,7 @@ const theme = createTheme({
     }),
     Select: Select.extend({
       defaultProps: {
-        size: 'sm',
+        size: 'md',
         styles: {
           ...InputStyles,
         },
@@ -129,7 +135,7 @@ const theme = createTheme({
     }),
     MultiSelect: MultiSelect.extend({
       defaultProps: {
-        size: 'sm',
+        size: 'md',
         classNames: {
           input: 'border-0',
           pill: 'border border-gray-800',
@@ -138,7 +144,7 @@ const theme = createTheme({
     }),
     Checkbox: Checkbox.extend({
       defaultProps: {
-        size: 'sm',
+        size: 'md',
         styles: {
           label: {
             color: 'var(--foreground)',
@@ -155,11 +161,11 @@ const theme = createTheme({
         },
         styles: {
           dropdown: {
-            // backgroundColor: 'var(--background)',
-            // border: 'var(--border)',
+            backgroundColor: 'var(--background)',
+            border: 'var(--border)',
           },
           divider: {
-            // borderColor: 'var(--border)',
+            borderColor: 'var(--border)',
           },
           item: {
             background: 'transparent',
