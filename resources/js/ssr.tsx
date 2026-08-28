@@ -5,6 +5,8 @@ import createServer from '@inertiajs/react/server';
 import { RouteContext } from '@/Hooks/useRoute';
 import { route } from 'ziggy-js';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import { MantineProvider } from '@mantine/core';
+import theme from '@/theme';
 
 const appName = 'Laravel';
 
@@ -28,7 +30,9 @@ createServer(page =>
       };
       return (
         <RouteContext.Provider value={ssrRoute as any}>
-          <App {...props} />
+          <MantineProvider theme={theme}>
+            <App {...props} />
+          </MantineProvider>
         </RouteContext.Provider>
       );
     },
