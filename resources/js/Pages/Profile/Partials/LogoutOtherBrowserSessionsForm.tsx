@@ -1,12 +1,12 @@
 import { useForm } from '@inertiajs/react';
 import classNames from 'classnames';
 import React, { useRef, useState } from 'react';
-import useRoute from '@/Hooks/useRoute';
 import ActionMessage from '@/Components/ActionMessage';
 import ActionSection from '@/Components/ActionSection';
 import DialogModal from '@/Components/DialogModal';
 import { Session } from '@/types';
 import { Button, TextInput } from '@mantine/core';
+import { destroy } from '@/wayfinder/routes/other-browser-sessions';
 
 interface Props {
   sessions: Session[];
@@ -14,7 +14,6 @@ interface Props {
 
 export default function LogoutOtherBrowserSessions({ sessions }: Props) {
   const [confirmingLogout, setConfirmingLogout] = useState(false);
-  const route = useRoute();
   const passwordRef = useRef<HTMLInputElement>(null);
   const form = useForm({
     password: '',
@@ -27,7 +26,7 @@ export default function LogoutOtherBrowserSessions({ sessions }: Props) {
   }
 
   function logoutOtherBrowserSessions() {
-    form.delete(route('other-browser-sessions.destroy'), {
+    form.submit(destroy(), {
       preserveScroll: true,
       onSuccess: () => closeModal(),
       onError: () => passwordRef.current?.focus(),

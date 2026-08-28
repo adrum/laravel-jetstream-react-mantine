@@ -395,6 +395,10 @@ return Chisel::script(__DIR__)
 
         chiselRun(['composer', 'lint'], 'Composer Lint');
 
+        // Wayfinder output mirrors the registered routes, which change as
+        // features are removed, so it has to be rebuilt after the pruning.
+        chiselRun(['php', 'artisan', 'wayfinder:generate', '--no-interaction'], 'Generate Wayfinder Resources');
+
         if (! chiselSkipsNode()) {
             $c->npm()->run('format');
         }

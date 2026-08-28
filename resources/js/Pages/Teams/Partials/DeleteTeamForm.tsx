@@ -1,4 +1,3 @@
-import useRoute from '@/Hooks/useRoute';
 import ActionSection from '@/Components/ActionSection';
 import ConfirmationModal from '@/Components/ConfirmationModal';
 import { Team } from '@/types';
@@ -6,13 +5,13 @@ import { useForm } from '@inertiajs/react';
 import classNames from 'classnames';
 import React, { useState } from 'react';
 import { Button } from '@mantine/core';
+import { destroy } from '@/wayfinder/routes/teams';
 
 interface Props {
   team: Team;
 }
 
 export default function DeleteTeamForm({ team }: Props) {
-  const route = useRoute();
   const [confirmingTeamDeletion, setConfirmingTeamDeletion] = useState(false);
   const form = useForm({});
 
@@ -21,7 +20,7 @@ export default function DeleteTeamForm({ team }: Props) {
   }
 
   function deleteTeam() {
-    form.delete(route('teams.destroy', [team]), {
+    form.submit(destroy(team.id), {
       errorBag: 'deleteTeam',
     });
   }

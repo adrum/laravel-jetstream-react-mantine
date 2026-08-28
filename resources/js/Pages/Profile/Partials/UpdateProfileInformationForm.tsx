@@ -4,7 +4,6 @@ import { router } from '@inertiajs/core';
 import { Link, useForm } from '@inertiajs/react';
 import classNames from 'classnames';
 import React, { useRef, useState } from 'react';
-import useRoute from '@/Hooks/useRoute';
 import ActionMessage from '@/Components/ActionMessage';
 import FormSection from '@/Components/FormSection';
 import { User } from '@/types';
@@ -17,6 +16,10 @@ import {
   /* @end-chisel-profile-photos */
   TextInput,
 } from '@mantine/core';
+import { update } from '@/wayfinder/routes/user-profile-information';
+/* @chisel-email-verification */
+import { send } from '@/wayfinder/routes/verification';
+/* @end-chisel-email-verification */
 
 interface Props {
   user: User;
@@ -31,7 +34,6 @@ export default function UpdateProfileInformationForm({ user }: Props) {
     photo: null as File | null,
     /* @end-chisel-profile-photos */
   });
-  const route = useRoute();
   /* @chisel-profile-photos */
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const photoRef = useRef<HTMLInputElement>(null);
@@ -42,7 +44,7 @@ export default function UpdateProfileInformationForm({ user }: Props) {
   /* @end-chisel-email-verification */
 
   function updateProfileInformation() {
-    form.post(route('user-profile-information.update'), {
+    form.submit(update(), {
       errorBag: 'updateProfileInformation',
       preserveScroll: true,
       /* @chisel-profile-photos */
@@ -75,7 +77,7 @@ export default function UpdateProfileInformationForm({ user }: Props) {
   }
 
   function deletePhoto() {
-    router.delete(route('current-user-photo.destroy'), {
+    router.delete('/user/profile-photo', {
       preserveScroll: true,
       onSuccess: () => {
         setPhotoPreview(null);
@@ -208,7 +210,7 @@ export default function UpdateProfileInformationForm({ user }: Props) {
             <p className="text-sm mt-2 dark:text-white">
               Your email address is unverified.
               <Link
-                href={route('verification.send')}
+                href={send()}
                 method="post"
                 as="button"
                 className="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"

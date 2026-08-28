@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import classNames from 'classnames';
 import React, { useState } from 'react';
-import useRoute from '@/Hooks/useRoute';
+import { destroy, store, update } from '@/wayfinder/routes/api-tokens';
 import ActionMessage from '@/Components/ActionMessage';
 import ActionSection from '@/Components/ActionSection';
 
@@ -24,7 +24,6 @@ export default function APITokenManager({
   availablePermissions,
   defaultPermissions,
 }: Props) {
-  const route = useRoute();
   const createApiTokenForm = useForm({
     name: '',
     permissions: defaultPermissions,
@@ -41,7 +40,7 @@ export default function APITokenManager({
   const page = useTypedPage();
 
   function createApiToken() {
-    createApiTokenForm.post(route('api-tokens.store'), {
+    createApiTokenForm.submit(store(), {
       preserveScroll: true,
       onSuccess: () => {
         setDisplayingToken(true);
@@ -59,14 +58,11 @@ export default function APITokenManager({
     if (!managingPermissionsFor) {
       return;
     }
-    updateApiTokenForm.put(
-      route('api-tokens.update', [managingPermissionsFor]),
-      {
-        preserveScroll: true,
-        preserveState: true,
-        onSuccess: () => setManagingPermissionsFor(null),
-      },
-    );
+    updateApiTokenForm.submit(update(managingPermissionsFor.id), {
+      preserveScroll: true,
+      preserveState: true,
+      onSuccess: () => setManagingPermissionsFor(null),
+    });
   }
 
   function confirmApiTokenDeletion(token: ApiToken) {
@@ -77,14 +73,11 @@ export default function APITokenManager({
     if (!apiTokenBeingDeleted) {
       return;
     }
-    deleteApiTokenForm.delete(
-      route('api-tokens.destroy', [apiTokenBeingDeleted]),
-      {
-        preserveScroll: true,
-        preserveState: true,
-        onSuccess: () => setApiTokenBeingDeleted(null),
-      },
-    );
+    deleteApiTokenForm.submit(destroy(apiTokenBeingDeleted.id), {
+      preserveScroll: true,
+      preserveState: true,
+      onSuccess: () => setApiTokenBeingDeleted(null),
+    });
   }
 
   return (

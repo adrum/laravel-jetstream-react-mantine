@@ -1,9 +1,9 @@
 import { useForm, Head } from '@inertiajs/react';
 import classNames from 'classnames';
 import React from 'react';
-import useRoute from '@/Hooks/useRoute';
 import AuthenticationCard from '@/Components/AuthenticationCard';
 import { Button, TextInput } from '@mantine/core';
+import { update } from '@/wayfinder/routes/password';
 
 interface Props {
   token: string;
@@ -11,7 +11,6 @@ interface Props {
 }
 
 export default function ResetPassword({ token, email }: Props) {
-  const route = useRoute();
   const form = useForm({
     token,
     email,
@@ -21,7 +20,7 @@ export default function ResetPassword({ token, email }: Props) {
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    form.post(route('password.update'), {
+    form.submit(update(), {
       onFinish: () => form.reset('password', 'password_confirmation'),
     });
   }

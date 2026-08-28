@@ -1,12 +1,11 @@
 import { useForm, Head } from '@inertiajs/react';
 import classNames from 'classnames';
 import React, { useRef, useState } from 'react';
-import useRoute from '@/Hooks/useRoute';
 import AuthenticationCard from '@/Components/AuthenticationCard';
 import { Button, TextInput } from '@mantine/core';
+import { login } from '@/wayfinder/routes/two-factor';
 
 export default function TwoFactorChallenge() {
-  const route = useRoute();
   const [recovery, setRecovery] = useState(false);
   const form = useForm({
     code: '',
@@ -33,7 +32,7 @@ export default function TwoFactorChallenge() {
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    form.post(route('two-factor.login'));
+    form.submit(login());
   }
 
   return (

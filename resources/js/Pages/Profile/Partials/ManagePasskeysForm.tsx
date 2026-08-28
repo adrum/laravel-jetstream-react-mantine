@@ -12,7 +12,11 @@ import {
 import React, { useState } from 'react';
 import ActionSection from '@/Components/ActionSection';
 import ConfirmsPassword from '@/Components/ConfirmsPassword';
-import useRoute from '@/Hooks/useRoute';
+import {
+  destroy,
+  registrationOptions,
+  store,
+} from '@/wayfinder/routes/passkey';
 import { Passkey } from '@/types';
 
 interface Props {
@@ -50,15 +54,14 @@ function suggestPasskeyName() {
 }
 
 export default function ManagePasskeysForm({ passkeys }: Props) {
-  const route = useRoute();
   const [registering, setRegistering] = useState(false);
   const [name, setName] = useState(suggestPasskeyName);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const { register, isLoading, error, isSupported } = usePasskeyRegister({
     routes: {
-      options: route('passkey.registration-options'),
-      submit: route('passkey.store'),
+      options: registrationOptions.url(),
+      submit: store.url(),
     },
     onSuccess() {
       setRegistering(false);
@@ -83,7 +86,7 @@ export default function ManagePasskeysForm({ passkeys }: Props) {
   function deletePasskey(passkey: Passkey) {
     setDeletingId(passkey.id);
 
-    router.delete(route('passkey.destroy', [passkey.id]), {
+    router.delete(destroy.url(passkey.id), {
       preserveScroll: true,
       onFinish: () => setDeletingId(null),
     });

@@ -1,12 +1,16 @@
 import { Link, useForm, Head } from '@inertiajs/react';
 import classNames from 'classnames';
 import React from 'react';
-import useRoute from '@/Hooks/useRoute';
 import AuthenticationCard from '@/Components/AuthenticationCard';
 /* @chisel-passkeys */
 import PasskeyVerify from '@/Components/PasskeyVerify';
 /* @end-chisel-passkeys */
 import { Button, Checkbox, TextInput } from '@mantine/core';
+/* @chisel-registration */
+import { register } from '@/wayfinder/routes';
+/* @end-chisel-registration */
+import { store } from '@/wayfinder/routes/login';
+import { request } from '@/wayfinder/routes/password';
 
 interface Props {
   canResetPassword: boolean;
@@ -14,7 +18,6 @@ interface Props {
 }
 
 export default function Login({ canResetPassword, status }: Props) {
-  const route = useRoute();
   const form = useForm({
     email: '',
     password: '',
@@ -23,7 +26,7 @@ export default function Login({ canResetPassword, status }: Props) {
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    form.post(route('login'), {
+    form.submit(store(), {
       onFinish: () => form.reset('password'),
     });
   }
@@ -88,7 +91,7 @@ export default function Login({ canResetPassword, status }: Props) {
           {canResetPassword && (
             <div>
               <Link
-                href={route('password.request')}
+                href={request()}
                 className="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
               >
                 Forgot your password?
@@ -99,7 +102,7 @@ export default function Login({ canResetPassword, status }: Props) {
           <div className="flex items-center justify-end">
             {/* @chisel-registration */}
             <Link
-              href={route('register')}
+              href={register()}
               className="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
             >
               Need an account?

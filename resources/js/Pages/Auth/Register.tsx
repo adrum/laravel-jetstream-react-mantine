@@ -1,7 +1,6 @@
 import { Link, useForm, Head } from '@inertiajs/react';
 import classNames from 'classnames';
 import React from 'react';
-import useRoute from '@/Hooks/useRoute';
 /* @chisel-terms */
 import useTypedPage from '@/Hooks/useTypedPage';
 /* @end-chisel-terms */
@@ -13,6 +12,8 @@ import {
   TextInput,
   Button,
 } from '@mantine/core';
+import { login } from '@/wayfinder/routes';
+import { store } from '@/wayfinder/routes/register';
 
 type FormProps = {
   name: string;
@@ -28,7 +29,6 @@ export default function Register() {
   /* @chisel-terms */
   const page = useTypedPage();
   /* @end-chisel-terms */
-  const route = useRoute();
   const form = useForm<FormProps>({
     name: '',
     email: '',
@@ -41,7 +41,7 @@ export default function Register() {
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    form.post(route('register'), {
+    form.submit(store(), {
       onFinish: () => form.reset('password', 'password_confirmation'),
     });
   }
@@ -122,7 +122,7 @@ export default function Register() {
                     I agree to the
                     <a
                       target="_blank"
-                      href={route('terms.show')}
+                      href="/terms-of-service"
                       className="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
                     >
                       Terms of Service
@@ -130,7 +130,7 @@ export default function Register() {
                     and
                     <a
                       target="_blank"
-                      href={route('policy.show')}
+                      href="/privacy-policy"
                       className="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
                     >
                       Privacy Policy
@@ -148,7 +148,7 @@ export default function Register() {
 
         <div className="flex items-center justify-end mt-4">
           <Link
-            href={route('login')}
+            href={login()}
             className="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
           >
             Already registered?

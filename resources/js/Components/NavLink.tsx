@@ -1,8 +1,8 @@
-import { Link } from '@inertiajs/react';
+import { Link, type InertiaLinkProps } from '@inertiajs/react';
 import React, { PropsWithChildren } from 'react';
 
 interface Props {
-  href: string;
+  href: NonNullable<InertiaLinkProps['href']>;
   active?: boolean;
 }
 

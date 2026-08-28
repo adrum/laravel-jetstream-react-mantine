@@ -17,7 +17,7 @@
         "laravel/jetstream": "^5.3",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
-        "tightenco/ziggy": "^2.0"
+        "laravel/wayfinder": "dev-next"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

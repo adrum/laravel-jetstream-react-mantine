@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, type InertiaLinkProps } from '@inertiajs/react';
 import classNames from 'classnames';
 import React, { PropsWithChildren } from 'react';
 
@@ -10,7 +10,7 @@ type Props =
     }
   | {
       active?: boolean;
-      href: string;
+      href: NonNullable<InertiaLinkProps['href']>;
     };
 
 export default function ResponsiveNavLink({

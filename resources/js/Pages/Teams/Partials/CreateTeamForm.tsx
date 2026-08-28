@@ -1,21 +1,20 @@
 import { useForm } from '@inertiajs/react';
 import React from 'react';
-import useRoute from '@/Hooks/useRoute';
 import useTypedPage from '@/Hooks/useTypedPage';
 import ActionMessage from '@/Components/ActionMessage';
 import FormSection from '@/Components/FormSection';
 import classNames from 'classnames';
 import { Button, InputLabel, TextInput } from '@mantine/core';
+import { store } from '@/wayfinder/routes/teams';
 
 export default function CreateTeamForm() {
-  const route = useRoute();
   const page = useTypedPage();
   const form = useForm({
     name: '',
   });
 
   function createTeam() {
-    form.post(route('teams.store'), {
+    form.submit(store(), {
       errorBag: 'createTeam',
       preserveScroll: true,
     });

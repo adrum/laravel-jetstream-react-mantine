@@ -2,7 +2,8 @@ import { router } from '@inertiajs/react';
 import { usePasskeyVerify } from '@laravel/passkeys/react';
 import { Button, Divider, InputError } from '@mantine/core';
 import React from 'react';
-import useRoute from '@/Hooks/useRoute';
+import { dashboard } from '@/wayfinder/routes';
+import { login, loginOptions } from '@/wayfinder/routes/passkey';
 
 interface Props {
   label?: string;
@@ -15,14 +16,12 @@ export default function PasskeyVerify({
   loadingLabel = 'Authenticating...',
   separator = 'Or continue with email',
 }: Props) {
-  const route = useRoute();
   const { verify, isLoading, error, isSupported } = usePasskeyVerify({
     routes: {
-      options: route('passkey.login-options'),
-      submit: route('passkey.login'),
+      options: loginOptions.url(),
+      submit: login.url(),
     },
-    onSuccess: response =>
-      router.visit(response.redirect ?? route('dashboard')),
+    onSuccess: response => router.visit(response.redirect ?? dashboard.url()),
   });
 
   if (!isSupported) {

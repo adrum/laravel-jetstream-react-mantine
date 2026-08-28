@@ -1,19 +1,18 @@
 import { useForm, Head } from '@inertiajs/react';
 import classNames from 'classnames';
 import React from 'react';
-import useRoute from '@/Hooks/useRoute';
 import AuthenticationCard from '@/Components/AuthenticationCard';
 import { Button, TextInput } from '@mantine/core';
+import { store } from '@/wayfinder/routes/password/confirm';
 
 export default function ConfirmPassword() {
-  const route = useRoute();
   const form = useForm({
     password: '',
   });
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    form.post(route('password.confirm'), {
+    form.submit(store(), {
       onFinish: () => form.reset(),
     });
   }

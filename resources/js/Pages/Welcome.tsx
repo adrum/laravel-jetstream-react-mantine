@@ -1,9 +1,12 @@
 import { Link } from '@inertiajs/react';
 import React from 'react';
-import useRoute from '@/Hooks/useRoute';
 import useTypedPage from '@/Hooks/useTypedPage';
 import { Head } from '@inertiajs/react';
 import { useAppearance } from '@/Hooks/useAppearance';
+import { dashboard, login } from '@/wayfinder/routes';
+/* @chisel-registration */
+import { register } from '@/wayfinder/routes';
+/* @end-chisel-registration */
 
 interface Props {
   canLogin: boolean;
@@ -22,7 +25,6 @@ export default function Welcome({
   laravelVersion,
   phpVersion,
 }: Props) {
-  const route = useRoute();
   const page = useTypedPage();
   useAppearance();
 
@@ -35,7 +37,7 @@ export default function Welcome({
           <div className="sm:fixed sm:top-0 sm:right-0 p-6 text-right">
             {page.props.auth.user ? (
               <Link
-                href={route('dashboard')}
+                href={dashboard()}
                 className="font-semibold text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white focus:outline focus:outline-2 focus:rounded-xs focus:outline-red-500"
               >
                 Dashboard
@@ -43,7 +45,7 @@ export default function Welcome({
             ) : (
               <>
                 <Link
-                  href={route('login')}
+                  href={login()}
                   className="font-semibold text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white focus:outline focus:outline-2 focus:rounded-xs focus:outline-red-500"
                 >
                   Log in
@@ -52,7 +54,7 @@ export default function Welcome({
                 {/* @chisel-registration */}
                 {canRegister ? (
                   <Link
-                    href={route('register')}
+                    href={register()}
                     className="ml-4 font-semibold text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white focus:outline focus:outline-2 focus:rounded-xs focus:outline-red-500"
                   >
                     Register

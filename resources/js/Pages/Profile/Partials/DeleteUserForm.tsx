@@ -1,13 +1,12 @@
 import { useForm } from '@inertiajs/react';
 import classNames from 'classnames';
 import React, { useRef, useState } from 'react';
-import useRoute from '@/Hooks/useRoute';
 import ActionSection from '@/Components/ActionSection';
 import DialogModal from '@/Components/DialogModal';
 import { Button, TextInput } from '@mantine/core';
+import { destroy } from '@/wayfinder/routes/current-user';
 
 export default function DeleteUserForm() {
-  const route = useRoute();
   const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
   const form = useForm({
     password: '',
@@ -21,7 +20,7 @@ export default function DeleteUserForm() {
   }
 
   function deleteUser() {
-    form.delete(route('current-user.destroy'), {
+    form.submit(destroy(), {
       preserveScroll: true,
       onSuccess: () => closeModal(),
       onError: () => passwordRef.current?.focus(),

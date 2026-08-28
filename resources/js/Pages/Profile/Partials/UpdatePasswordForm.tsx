@@ -1,13 +1,12 @@
 import { useForm } from '@inertiajs/react';
 import classNames from 'classnames';
 import React, { useRef } from 'react';
-import useRoute from '@/Hooks/useRoute';
 import ActionMessage from '@/Components/ActionMessage';
 import FormSection from '@/Components/FormSection';
 import { Button, TextInput } from '@mantine/core';
+import { update } from '@/wayfinder/routes/user-password';
 
 export default function UpdatePasswordForm() {
-  const route = useRoute();
   const form = useForm({
     current_password: '',
     password: '',
@@ -17,7 +16,7 @@ export default function UpdatePasswordForm() {
   const currentPasswordRef = useRef<HTMLInputElement>(null);
 
   function updatePassword() {
-    form.put(route('user-password.update'), {
+    form.submit(update(), {
       errorBag: 'updatePassword',
       preserveScroll: true,
       onSuccess: () => form.reset(),

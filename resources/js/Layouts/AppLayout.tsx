@@ -2,7 +2,7 @@ import { router } from '@inertiajs/core';
 import { Link, Head } from '@inertiajs/react';
 import classNames from 'classnames';
 import React, { PropsWithChildren, useEffect, useState } from 'react';
-import useRoute from '@/Hooks/useRoute';
+import { useCurrentUrl } from '@/Hooks/useCurrentUrl';
 import useTypedPage from '@/Hooks/useTypedPage';
 import ApplicationMark from '@/Components/ApplicationMark';
 import Banner from '@/Components/Banner';
@@ -13,6 +13,18 @@ import { Team } from '@/types';
 /* @end-chisel-teams */
 import { Button, Menu, useMantineColorScheme } from '@mantine/core';
 import { useAppearance } from '@/Hooks/useAppearance';
+import { dashboard, logout as logoutRoute } from '@/wayfinder/routes';
+/* @chisel-api */
+import { index as apiTokensIndex } from '@/wayfinder/routes/api-tokens';
+/* @end-chisel-api */
+import { show as profileShow } from '@/wayfinder/routes/profile';
+/* @chisel-teams */
+import { update as updateCurrentTeam } from '@/wayfinder/routes/current-team';
+import {
+  create as createTeam,
+  show as showTeam,
+} from '@/wayfinder/routes/teams';
+/* @end-chisel-teams */
 
 interface Props {
   title: string;
@@ -25,7 +37,7 @@ export default function AppLayout({
   children,
 }: PropsWithChildren<Props>) {
   const page = useTypedPage();
-  const route = useRoute();
+  const { isCurrentUrl } = useCurrentUrl();
   useAppearance();
   const [showingNavigationDropdown, setShowingNavigationDropdown] =
     useState(false);
@@ -34,7 +46,7 @@ export default function AppLayout({
   function switchToTeam(e: React.FormEvent, team: Team) {
     e.preventDefault();
     router.put(
-      route('current-team.update'),
+      updateCurrentTeam.url(),
       {
         team_id: team.id,
       },
@@ -47,7 +59,7 @@ export default function AppLayout({
   /* @end-chisel-teams */
   function logout(e: React.FormEvent) {
     e.preventDefault();
-    router.post(route('logout'));
+    router.post(logoutRoute.url());
   }
 
   return (
@@ -64,7 +76,7 @@ export default function AppLayout({
               <div className="flex">
                 {/* <!-- Logo --> */}
                 <div className="shrink-0 flex items-center">
-                  <Link href={route('dashboard')}>
+                  <Link href={dashboard()}>
                     <ApplicationMark className="block h-9 w-auto" />
                   </Link>
                 </div>
@@ -72,8 +84,8 @@ export default function AppLayout({
                 {/* <!-- Navigation Links --> */}
                 <div className="hidden space-x-8 sm:-my-px sm:ml-10 sm:flex">
                   <NavLink
-                    href={route('dashboard')}
-                    active={route().current('dashboard')}
+                    href={dashboard()}
+                    active={isCurrentUrl(dashboard())}
                   >
                     Dashboard
                   </NavLink>
@@ -115,18 +127,15 @@ export default function AppLayout({
                         {/* <!-- Team Settings --> */}
                         <Menu.Item
                           component={Link}
-                          href={route('teams.show', [
-                            page.props.auth.user?.current_team!,
-                          ])}
+                          href={showTeam(
+                            page.props.auth.user!.current_team!.id,
+                          )}
                         >
                           Team Settings
                         </Menu.Item>
 
                         {page.props.jetstream.canCreateTeams ? (
-                          <Menu.Item
-                            component={Link}
-                            href={route('teams.create')}
-                          >
+                          <Menu.Item component={Link} href={createTeam()}>
                             Create New Team
                           </Menu.Item>
                         ) : null}
@@ -213,16 +222,13 @@ export default function AppLayout({
                       {/* <!-- Account Management --> */}
                       <Menu.Label>Manage Account</Menu.Label>
 
-                      <Menu.Item component={Link} href={route('profile.show')}>
+                      <Menu.Item component={Link} href={profileShow()}>
                         Profile
                       </Menu.Item>
 
                       {/* @chisel-api */}
                       {page.props.jetstream.hasApiFeatures ? (
-                        <Menu.Item
-                          component={Link}
-                          href={route('api-tokens.index')}
-                        >
+                        <Menu.Item component={Link} href={apiTokensIndex()}>
                           API Tokens
                         </Menu.Item>
                       ) : null}
@@ -291,8 +297,8 @@ export default function AppLayout({
           >
             <div className="pt-2 pb-3 space-y-1">
               <ResponsiveNavLink
-                href={route('dashboard')}
-                active={route().current('dashboard')}
+                href={dashboard()}
+                active={isCurrentUrl(dashboard())}
               >
                 Dashboard
               </ResponsiveNavLink>
@@ -325,8 +331,8 @@ export default function AppLayout({
 
               <div className="mt-3 space-y-1">
                 <ResponsiveNavLink
-                  href={route('profile.show')}
-                  active={route().current('profile.show')}
+                  href={profileShow()}
+                  active={isCurrentUrl(profileShow())}
                 >
                   Profile
                 </ResponsiveNavLink>
@@ -334,8 +340,8 @@ export default function AppLayout({
                 {/* @chisel-api */}
                 {page.props.jetstream.hasApiFeatures ? (
                   <ResponsiveNavLink
-                    href={route('api-tokens.index')}
-                    active={route().current('api-tokens.index')}
+                    href={apiTokensIndex()}
+                    active={isCurrentUrl(apiTokensIndex())}
                   >
                     API Tokens
                   </ResponsiveNavLink>
@@ -359,18 +365,18 @@ export default function AppLayout({
 
                     {/* <!-- Team Settings --> */}
                     <ResponsiveNavLink
-                      href={route('teams.show', [
-                        page.props.auth.user?.current_team!,
-                      ])}
-                      active={route().current('teams.show')}
+                      href={showTeam(page.props.auth.user!.current_team!.id)}
+                      active={isCurrentUrl(
+                        showTeam(page.props.auth.user!.current_team!.id),
+                      )}
                     >
                       Team Settings
                     </ResponsiveNavLink>
 
                     {page.props.jetstream.canCreateTeams ? (
                       <ResponsiveNavLink
-                        href={route('teams.create')}
-                        active={route().current('teams.create')}
+                        href={createTeam()}
+                        active={isCurrentUrl(createTeam())}
                       >
                         Create New Team
                       </ResponsiveNavLink>

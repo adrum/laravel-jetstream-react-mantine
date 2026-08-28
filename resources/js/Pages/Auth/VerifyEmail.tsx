@@ -1,22 +1,23 @@
 import { Link, useForm, Head } from '@inertiajs/react';
 import classNames from 'classnames';
 import React from 'react';
-import useRoute from '@/Hooks/useRoute';
 import AuthenticationCard from '@/Components/AuthenticationCard';
 import { Button } from '@mantine/core';
+import { logout } from '@/wayfinder/routes';
+import { show } from '@/wayfinder/routes/profile';
+import { send } from '@/wayfinder/routes/verification';
 
 interface Props {
   status: string;
 }
 
 export default function VerifyEmail({ status }: Props) {
-  const route = useRoute();
   const form = useForm({});
   const verificationLinkSent = status === 'verification-link-sent';
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    form.post(route('verification.send'));
+    form.submit(send());
   }
 
   return (
@@ -48,7 +49,7 @@ export default function VerifyEmail({ status }: Props) {
 
           <div>
             <Link
-              href={route('profile.show')}
+              href={show()}
               className="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
             >
               Edit Profile
@@ -56,7 +57,7 @@ export default function VerifyEmail({ status }: Props) {
           </div>
 
           <Link
-            href={route('logout')}
+            href={logout()}
             method="post"
             as="button"
             className="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800 ml-2"

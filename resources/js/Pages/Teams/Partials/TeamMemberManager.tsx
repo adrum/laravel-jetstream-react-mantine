@@ -1,4 +1,9 @@
-import useRoute from '@/Hooks/useRoute';
+import { destroy as destroyInvitation } from '@/wayfinder/routes/team-invitations';
+import {
+  destroy as destroyMember,
+  store as storeMember,
+  update as updateMember,
+} from '@/wayfinder/routes/team-members';
 import useTypedPage from '@/Hooks/useTypedPage';
 import ActionMessage from '@/Components/ActionMessage';
 import ActionSection from '@/Components/ActionSection';
@@ -40,7 +45,6 @@ export default function TeamMemberManager({
   availableRoles,
   userPermissions,
 }: Props) {
-  const route = useRoute();
   const addTeamMemberForm = useForm({
     email: '',
     role: null as Nullable<string>,
@@ -58,7 +62,7 @@ export default function TeamMemberManager({
   const page = useTypedPage();
 
   function addTeamMember() {
-    addTeamMemberForm.post(route('team-members.store', [team]), {
+    addTeamMemberForm.submit(storeMember(team.id), {
       errorBag: 'addTeamMember',
       preserveScroll: true,
       onSuccess: () => addTeamMemberForm.reset(),
@@ -66,7 +70,7 @@ export default function TeamMemberManager({
   }
 
   function cancelTeamInvitation(invitation: TeamInvitation) {
-    router.delete(route('team-invitations.destroy', [invitation]), {
+    router.delete(destroyInvitation.url(invitation.id), {
       preserveScroll: true,
     });
   }
@@ -81,7 +85,7 @@ export default function TeamMemberManager({
     if (!managingRoleFor) {
       return;
     }
-    updateRoleForm.put(route('team-members.update', [team, managingRoleFor]), {
+    updateRoleForm.submit(updateMember([team.id, managingRoleFor.id]), {
       preserveScroll: true,
       onSuccess: () => setCurrentlyManagingRole(false),
     });
@@ -92,9 +96,7 @@ export default function TeamMemberManager({
   }
 
   function leaveTeam() {
-    leaveTeamForm.delete(
-      route('team-members.destroy', [team, page.props.auth.user!]),
-    );
+    leaveTeamForm.submit(destroyMember([team.id, page.props.auth.user!.id]));
   }
 
   function confirmTeamMemberRemoval(teamMember: User) {
@@ -105,8 +107,8 @@ export default function TeamMemberManager({
     if (!teamMemberBeingRemoved) {
       return;
     }
-    removeTeamMemberForm.delete(
-      route('team-members.destroy', [team, teamMemberBeingRemoved]),
+    removeTeamMemberForm.submit(
+      destroyMember([team.id, teamMemberBeingRemoved.id]),
       {
         errorBag: 'removeTeamMember',
         preserveScroll: true,

@@ -1,4 +1,3 @@
-import useRoute from '@/Hooks/useRoute';
 import ActionMessage from '@/Components/ActionMessage';
 import FormSection from '@/Components/FormSection';
 import { JetstreamTeamPermissions, Team, User } from '@/types';
@@ -6,6 +5,7 @@ import { useForm } from '@inertiajs/react';
 import { Button, InputLabel, TextInput } from '@mantine/core';
 import classNames from 'classnames';
 import React from 'react';
+import { update } from '@/wayfinder/routes/teams';
 
 interface Props {
   team: Team & { owner: User };
@@ -13,13 +13,12 @@ interface Props {
 }
 
 export default function UpdateTeamNameForm({ team, permissions }: Props) {
-  const route = useRoute();
   const form = useForm({
     name: team.name,
   });
 
   function updateTeamName() {
-    form.put(route('teams.update', [team]), {
+    form.submit(update(team.id), {
       errorBag: 'updateTeamName',
       preserveScroll: true,
     });

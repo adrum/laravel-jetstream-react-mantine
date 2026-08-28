@@ -1,23 +1,22 @@
 import { useForm, Head } from '@inertiajs/react';
 import classNames from 'classnames';
 import React from 'react';
-import useRoute from '@/Hooks/useRoute';
 import AuthenticationCard from '@/Components/AuthenticationCard';
 import { Button, TextInput } from '@mantine/core';
+import { email } from '@/wayfinder/routes/password';
 
 interface Props {
   status: string;
 }
 
 export default function ForgotPassword({ status }: Props) {
-  const route = useRoute();
   const form = useForm({
     email: '',
   });
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    form.post(route('password.email'));
+    form.submit(email());
   }
 
   return (

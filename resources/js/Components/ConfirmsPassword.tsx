@@ -1,8 +1,9 @@
 import axios from 'axios';
 import classNames from 'classnames';
 import React, { PropsWithChildren, useRef, useState } from 'react';
-import useRoute from '@/Hooks/useRoute';
 import DialogModal from '@/Components/DialogModal';
+import { confirmation } from '@/wayfinder/routes/password';
+import { store } from '@/wayfinder/routes/password/confirm';
 import { Button, TextInput } from '@mantine/core';
 
 interface Props {
@@ -19,7 +20,6 @@ export default function ConfirmsPassword({
   onConfirm,
   children,
 }: PropsWithChildren<Props>) {
-  const route = useRoute();
   const [confirmingPassword, setConfirmingPassword] = useState(false);
   const [form, setForm] = useState({
     password: '',
@@ -29,7 +29,7 @@ export default function ConfirmsPassword({
   const passwordRef = useRef<HTMLInputElement>(null);
 
   function startConfirmingPassword() {
-    axios.get(route('password.confirmation')).then(response => {
+    axios.get(confirmation.url()).then(response => {
       if (response.data.confirmed) {
         onConfirm();
       } else {
@@ -44,7 +44,7 @@ export default function ConfirmsPassword({
     setForm({ ...form, processing: true });
 
     axios
-      .post(route('password.confirm'), {
+      .post(store.url(), {
         password: form.password,
       })
       .then(() => {
