@@ -3,31 +3,16 @@ import '../css/app.css';
 
 import theme from '@/theme';
 
-import React from 'react';
-import { createRoot } from 'react-dom/client';
 import { createInertiaApp } from '@inertiajs/react';
-import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { MantineProvider } from '@mantine/core';
 
-const appName =
-  window.document.getElementsByTagName('title')[0]?.innerText || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 createInertiaApp({
+  pages: './Pages',
   title: title => `${title} - ${appName}`,
   progress: {
     color: '#4B5563',
   },
-  resolve: name =>
-    resolvePageComponent(
-      `./Pages/${name}.tsx`,
-      import.meta.glob('./Pages/**/*.tsx'),
-    ),
-  setup({ el, App, props }) {
-    const root = createRoot(el);
-    return root.render(
-      <MantineProvider theme={theme}>
-        <App {...props} />
-      </MantineProvider>,
-    );
-  },
+  withApp: app => <MantineProvider theme={theme}>{app}</MantineProvider>,
 });
